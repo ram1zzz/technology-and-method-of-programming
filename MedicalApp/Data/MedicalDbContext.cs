@@ -14,6 +14,8 @@ public class MedicalDbContext : DbContext
     public DbSet<SpravkaType> SpravkaTypes { get; set; }
     // сюда же таблица вашего модуля
     public DbSet<Appointment> Appointments { get; set; }
+    public DbSet<Account> Accounts { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // у справки один пациент, у пациента много справок, связь через PatientId

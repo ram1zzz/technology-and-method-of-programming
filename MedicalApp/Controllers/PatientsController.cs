@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using MedicalApi.Models;
 using Microsoft.EntityFrameworkCore;
 using MedicalApi.Data;
+using Microsoft.AspNetCore.Authorization;
 
-
+[Authorize] // Добавляем атрибут авторизации на контроллер
 [ApiController]
 [Route("api/[controller]")]
 public class PatientsController : ControllerBase
