@@ -23,6 +23,7 @@ public class AuthController : ControllerBase
         _config = config;
     }
 
+    [AllowAnonymous]
     [HttpPost("register")]
     public async Task<ActionResult> Register(LoginRequest request)
     {
@@ -38,6 +39,7 @@ public class AuthController : ControllerBase
         return Ok();
     }
 
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<string>> Login(LoginRequest request)
     {
@@ -78,7 +80,7 @@ public class AuthController : ControllerBase
                 return Unauthorized("Неверный код");
             }
         }
-        
+
         account.FailedLogins = 0;
 
         await _db.SaveChangesAsync();

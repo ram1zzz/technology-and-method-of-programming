@@ -16,29 +16,54 @@ public class PatientsController : ControllerBase
         _db = db;
     }
 
-
+    [Authorize(Roles = "ChiefDoctor")]
     [HttpGet]
     public async Task<List<Patient>> GetAll()
     {
         return await _db.Patients.ToListAsync();
     }
 
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<Patient>> GetById(int id)
+    [Authorize(Roles = "Registrator,Doctor,ChiefDoctor")]
+[HttpGet("{id:int}")]
+public async Task<ActionResult<Patient>> GetById(int id)
+{
+    Patient? patient = await _db.Patients.FirstOrDefaultAsync(p => p.Id == id);
+
+    if (patient == null)
     {
-        // ИСПРАВЛЕНО: Ищем пациента в статическом списке Patients
-        Patient? patient = await _db.Patients.FirstOrDefaultAsync(p => p.Id == id);
-
-        if (patient == null)
-        {
-            return NotFound();
-        }
-
-        return patient;
+        return NotFound();
     }
 
+    return patient;
+}
+
+[Authorize]
+[HttpGet("{id:int}/spravki")]
+public async Task<ActionResult<List<Spravka>>> GetSpravki(int id)
+{
+    if (User.IsInRole("Patient"))
+    {
+        string? myPatientId = User.FindFirst("patientId")?.Value;
+        if (myPatientId != id.ToString())
+        {
+            return Forbid();
+        }
+    }
+
+    Patient? patient = await _db.Patients.FirstOrDefaultAsync(p => p.Id == id);
+    if (patient == null)
+    {
+        return NotFound("Пациент не найден.");
+    }
+
+    return await _db.Spravki
+        .Where(s => s.PatientId == id)
+        .ToListAsync();
+}
+    [Authorize(Roles = "Registrator,Doctor,ChiefDoctor")]
+    
     [HttpPost]
-   public async Task<ActionResult<Patient>> Create(Patient patient)
+    public async Task<ActionResult<Patient>> Create(Patient patient)
     {
         if (string.IsNullOrWhiteSpace(patient.Name))
         {
@@ -53,11 +78,12 @@ public class PatientsController : ControllerBase
             return BadRequest("Имя пациента должно содержать хотя бы 2 символа.");
         }
 
-       _db.Patients.Add(patient);
+        _db.Patients.Add(patient);
         await _db.SaveChangesAsync();
         return CreatedAtAction(nameof(GetById), new { id = patient.Id }, patient);
     }
 
+    [Authorize(Roles = "Registrator,Doctor,ChiefDoctor")]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<Patient>> Update(int id, Patient patient)
     {
@@ -89,6 +115,7 @@ public class PatientsController : ControllerBase
         return Ok(existingPatient); // Лучше возвращать Ok(...) вместо неявного преобразования
     }
 
+    [Authorize(Roles = "Registrator,Doctor,ChiefDoctor")]
     [HttpDelete("{id:int}")]
     public async Task<ActionResult> Delete(int id)
     {
